@@ -1,0 +1,15 @@
+{
+  "name": "meerk",
+  "owner": {
+    "name": "Meerk",
+    "url": "https://getmeerk.com"
+  },
+  "description": "Meerk for Claude Cowork: an independent safety layer that checks Claude's risky actions before they run.",
+  "plugins": [
+    {
+      "name": "meerk-connect-preview",
+      "source": "./plugins/meerk-connect-preview",
+      "description": "Meerk checks risky actions (file deletions, Gmail sends and deletes, Google Drive shares and trash, software installs and downloads, Chrome actions) before Claude runs them, can hide chosen mail and files from Claude, and shows everything in your Meerk dashboard. This file holds no key: each Cowork task is linked to your Meerk account through the Meerk connector. If meerk Cloud is unreachable, Claude continues normally. Works in Claude Cowork; Meerk stays off in Claude Code. Preview: for Meerk accounts switched on for it."
+    }
+  ]
+}

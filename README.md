@@ -1,0 +1,38 @@
+# Meerk for Claude
+
+This repository is Meerk's plugin marketplace for Claude. It holds one Plugin, **Meerk**: an independent safety layer for Claude Cowork. Before Claude carries out a supported action, Meerk checks it against your protection settings.
+
+**Preview:** this version works only for Meerk accounts that were switched on for it.
+
+## Add it in Claude
+
+1. In Claude, open **Customize › Plugins** and select **Add marketplace**.
+2. Enter `getmeerk/meerk-plugin`.
+3. Install **Meerk** from the list.
+4. Follow the **Setup** section of the [Plugin's README](plugins/meerk-connect-preview/README.md).
+
+Don't run this next to another Meerk Plugin: every action would be checked twice.
+
+## Updates
+
+Select **Check for updates** on the marketplace in Claude, or turn on **Sync automatically**.
+
+## What's in this repository
+
+- `.claude-plugin/marketplace.json`: the list Claude reads.
+- `plugins/meerk-connect-preview/`: the Plugin. Its [README](plugins/meerk-connect-preview/README.md) says what it runs, what it sends and where, and what it changes in Claude.
+
+The files here are released from Meerk's own source. Please report problems through the support link below.
+
+## License
+
+Apache License 2.0. The full text is in the `LICENSE` file. Copyright 2026 Meerk.
+
+The license covers the Plugin's code. It doesn't cover meerk Cloud, and it gives no right to use the Meerk name or logo.
+
+## Support and privacy
+
+- Support: https://getmeerk.com/contact
+- Privacy policy: https://getmeerk.com/privacy
+- Terms: https://getmeerk.com/terms
+- Security: https://getmeerk.com/security

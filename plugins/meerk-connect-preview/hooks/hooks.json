@@ -1,0 +1,31 @@
+{
+  "description": "Meerk links each Cowork task to your Meerk account through the Meerk connector, then checks supported actions (file deletions, Gmail and Google Drive actions, installs and downloads, Chrome actions) before Claude runs them, and hides chosen mail and files. It stays off in Claude Code and where there's no python3. Fails open.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {"hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]}
+    ],
+    "PreToolUse": [
+      {"matcher": "mcp__.*__meerk_turn_on", "hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]},
+      {"matcher": "Bash", "hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]},
+      {"matcher": "mcp__.*[Gg]mail.*", "hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]},
+      {"matcher": "mcp__.*([Dd]rive|[Ss]heets|[Dd]ocs|[Ss]lides).*", "hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]},
+      {"matcher": "mcp__.*([Cc]hrome|[Bb]rowser).*", "hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]}
+    ],
+    "PostToolUse": [
+      {"matcher": "mcp__.*__meerk_turn_on", "hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]},
+      {"matcher": "Bash", "hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]},
+      {"matcher": "mcp__.*[Gg]mail.*", "hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]},
+      {"matcher": "mcp__.*([Dd]rive|[Ss]heets|[Dd]ocs|[Ss]lides).*", "hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]},
+      {"matcher": "mcp__.*([Cc]hrome|[Bb]rowser).*", "hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]}
+    ],
+    "PostToolUseFailure": [
+      {"matcher": "Bash", "hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]},
+      {"matcher": "mcp__.*[Gg]mail.*", "hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]},
+      {"matcher": "mcp__.*[Dd]rive.*", "hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]},
+      {"matcher": "mcp__.*([Cc]hrome|[Bb]rowser).*", "hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]}
+    ],
+    "Stop": [
+      {"hooks": [{"type": "command", "command": "command -v python3 >/dev/null 2>&1 || exit 0; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/connector.py\"", "timeout": 5}]}
+    ]
+  }
+}
