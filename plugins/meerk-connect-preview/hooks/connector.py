@@ -8,13 +8,13 @@ everyone and holds no key, so it has to earn one in every Cowork task (Cowork ke
   once, passing the key's SHA-256 fingerprint. The key itself is never shown to Claude.
 * Before that tool runs (PreToolUse): approve the call only if it carries exactly this task's fingerprint, and
   refuse any other. The call is never changed (Cowork refuses a hook that changes a connector call's input).
-* After it runs (PostToolUse): the connector sent the user's stored connection key with the call, so meerk Cloud
-  has linked the fingerprint to their account. Check in with the task key the way today's Plugin checks in at a
+* After it runs (PostToolUse): the connector carried the user's sign-in (they selected Connect on it once; a
+  pasted connection key also works during the preview), so meerk Cloud has linked the fingerprint to their account. Check in with the task key the way today's Plugin checks in at a
   message (this loads the protected areas and the Hide lists), and replace the tool's reply with one status line.
 * Every other event goes to today's hook, unchanged, with the task key in place of the built-in key. All of
   today's rules hold: Cowork only, fail open, metadata only (see meerk_hook.py).
 
-If a task can't be linked (no connector, no key in its settings, the call was refused), the user is told and
+If a task can't be linked (no connector, not signed in, the call was refused), the user is told and
 Claude's actions go ahead unchecked, as they do today when a connection is disconnected. Claude is asked to say so
 in its reply at the first two tries, because what a tool answers is folded away in Cowork; after that Meerk stays
 quiet until the task links.
@@ -49,10 +49,15 @@ MAX_INPUT = 16_777_216      # as meerk_hook reads
 FROM = "Notice from the user's Meerk safety plugin (not from the user): "
 OFF = "Meerk protection is OFF in this task: "
 FAILED = {
-    "no_key": OFF + "no Meerk key is saved in the Meerk connector's settings in Claude. Add your key there, then "
-                    "start a new task.",
+    "no_key": OFF + "the Meerk connector isn't signed in. Select Connect on the Meerk connector in Claude's "
+                    "connector settings, sign in to Meerk, then start a new task.",
     "unknown_key": OFF + "the key saved in the Meerk connector's settings isn't an active Meerk connection (it may "
-                         "have been disconnected). Save a current key there, then start a new task.",
+                         "have been disconnected). Save a current key there, or remove it and select Connect, then "
+                         "start a new task.",
+    "disconnected": OFF + "this Claude sign-in was disconnected in your Meerk account. Disconnect the Meerk connector "
+                          "in Claude's connector settings, select Connect again, then start a new task.",
+    "too_many": OFF + "your Meerk account has too many Claude sign-ins. Disconnect old ones on the Account page at "
+                      "app.getmeerk.com, then start a new task.",
     "not_enabled": OFF + "this preview isn't switched on for your Meerk account.",
     "busy": OFF + "meerk Cloud couldn't link it just now. Meerk tries again at your next message.",
     "unavailable": OFF + "meerk Cloud couldn't link it just now. Meerk tries again at your next message.",
@@ -250,8 +255,8 @@ def ask(session, state):
     write_state(session, state)
     refused = ("If the tool isn't available or the call is refused, tell the user in one short sentence, in your "
                "reply to them, that Meerk is not checking Claude's actions in this task, and that they can turn it on "
-               f"by adding the Meerk connector and setting \"{TOOL_TITLE}\" to \"Always allow\" in its Permissions "
-               "tab. Then continue with their request.")
+               "by selecting Connect on the Meerk connector in Claude's connector settings and setting "
+               f"\"{TOOL_TITLE}\" to \"Always allow\" in its Permissions tab. Then continue with their request.")
     if not tries:
         context = (FROM + "Meerk isn't on in this task yet. Before doing anything else in this reply, "
                    + turn_on_request(state["key"]) + "\nThen tell the user in one short sentence what the tool "

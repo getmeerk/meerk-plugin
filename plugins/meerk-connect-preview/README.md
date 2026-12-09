@@ -6,7 +6,7 @@ Meerk is an independent safety layer for Claude Cowork. Before Claude carries ou
 
 **Where it works:** Claude Cowork. Meerk stays off in Claude Code: it makes no checks there and sends nothing.
 
-This Plugin is the same file for everyone and holds no key. Each Cowork task links itself to your Meerk account through the Meerk connector that comes with it.
+This Plugin is the same file for everyone and holds no key. You sign in to Meerk once through the Meerk connector that comes with it, and each Cowork task links itself to your account.
 
 ## What Meerk checks
 
@@ -49,10 +49,12 @@ File contents, full paths, message bodies, attachments, prompts and conversation
 
 1. At your first message in a task, the Plugin makes a random key for that task and keeps it on the machine where the task runs, readable only by that user.
 2. It asks Claude to call **Turn on Meerk for this task** with a code made from that key. Claude never sees the key itself.
-3. Claude's connector sends the Meerk key you saved in its settings with that call, so meerk Cloud links the task's key to your account. Your saved key never reaches the task or this Plugin.
+3. Claude's connector sends your Meerk sign-in with that call, so meerk Cloud links the task's key to your account. Your sign-in never reaches the task or this Plugin.
 4. From then on the Plugin checks actions with the task's key.
 
-A task's key works only for checks. It stops after a day without use, after seven days at most, and as soon as you disconnect the connection in the Meerk app. A new message links the task again.
+A task's key works only for checks. It stops after a day without use, after seven days at most, and as soon as you disconnect the sign-in in the Meerk app. A new message links the task again.
+
+The sign-in itself can only link tasks. It can't read or change your Meerk settings, rules or activity.
 
 ## What it changes in Claude
 
@@ -77,7 +79,7 @@ All of them stay on the machine where the task runs, and only that user can read
 ## Setup
 
 1. Add the Plugin in Claude: Customize › Plugins.
-2. Finish the Meerk connector's setup. Keep "No sign-in". Under Request headers, choose **Authorization** and paste your Meerk key as the value.
+2. Open Claude's connector settings, find **Meerk** and select **Connect**. Sign in to Meerk and select **Approve**, then confirm in Claude.
 3. In the connector's Permissions tab, set **Turn on Meerk for this task** to **Always allow**. Without this, Claude may refuse the call, and Meerk stays off in that task. On Team and Enterprise plans, Claude may still ask you once in each task.
 4. Allow Meerk's address: Settings › Capabilities › "Use the internet while making files" › Allowed websites › `api.getmeerk.com`.
 5. Start a new task. Claude calls the tool once and tells you whether Meerk is on.
@@ -86,7 +88,7 @@ Don't run this next to another Meerk Plugin: every action would be checked twice
 
 ## If Meerk can't check
 
-Meerk never blocks Claude because of its own problems. If a task can't be linked (no connector, no key saved, or the call was refused), or meerk Cloud can't be reached, Claude continues with its normal permissions and Meerk tells you that protection is off in that task.
+Meerk never blocks Claude because of its own problems. If a task can't be linked (no connector, not signed in, or the call was refused), or meerk Cloud can't be reached, Claude continues with its normal permissions and Meerk tells you that protection is off in that task.
 
 ## Updates
 
@@ -94,9 +96,10 @@ Updates to this Plugin arrive through Claude. If you added it as a file, add the
 
 ## Disconnect or remove
 
-- **Stop the checks at once:** in the Meerk app, open Account › Your connections and select Disconnect. Every linked task stops being checked.
-- **Remove your key from Claude:** delete the Authorization header in the Meerk connector's settings, or remove the connector.
-- **Remove the Plugin:** Customize › Plugins. Claude deletes the Plugin's data folder with it.
+- **Stop the checks at once:** in the Meerk app, open Account › Your connections and select Disconnect next to "Claude (signed in)". Every task linked through that sign-in stops being checked, and it never links again.
+- **Connect again later:** disconnect the Meerk connector in Claude's connector settings, then select Connect.
+- **Sign out in Claude:** disconnect the Meerk connector in Claude's connector settings. Tasks already linked keep being checked until their key stops (a day without use, seven days at most); disconnect in the Meerk app too to stop them at once.
+- **Remove the Plugin:** in Cowork, open Customize › Plugins, select Meerk and remove it. Claude deletes the Plugin's data folder with it.
 
 ## License
 
