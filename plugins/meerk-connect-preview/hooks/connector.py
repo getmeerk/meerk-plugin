@@ -13,6 +13,9 @@ everyone and holds no key, so it has to earn one in every Cowork task (Cowork ke
   message (this loads the protected areas and the Hide lists), and replace the tool's reply with one status line.
 * Every other event goes to today's hook, unchanged, with the task key in place of the built-in key. All of
   today's rules hold: Cowork only, fail open, metadata only (see meerk_hook.py).
+* When a Cowork task runs in the cloud, Claude runs commands on the user's computer with Cowork's device tool
+  ("Computer: Run a command", device_bash) instead of its shell (seen Dec 9, 2026). Its calls go to today's hook as
+  shell calls, so the same deletion, install and download checks apply.
 
 If a task can't be linked (no connector, not signed in, the call was refused), the user is told and
 Claude's actions go ahead unchecked, as they do today when a connection is disconnected. Claude is asked to say so
@@ -45,6 +48,8 @@ import meerk_hook  # noqa: E402
 
 TOOL = "meerk_turn_on"
 TOOL_TITLE = "Turn on Meerk for this task"
+DEVICE_SHELL = re.compile(r"(?:^|__)device_bash$")     # Cowork's "Computer: Run a command", in tasks run in the cloud
+TOOL_EVENTS = ("PreToolUse", "PostToolUse", "PostToolUseFailure")
 MAX_INPUT = 16_777_216      # as meerk_hook reads
 FROM = "Notice from the user's Meerk safety plugin (not from the user): "
 OFF = "Meerk protection is OFF in this task: "
@@ -372,6 +377,8 @@ def main():
     state = read_state(session)
     if state is None:
         return                              # this task has no key: nothing is checked and nothing is sent
+    if event in TOOL_EVENTS and DEVICE_SHELL.search(tool):
+        text = json.dumps(dict(raw, tool_name="Bash"))     # checked as a shell command, exactly as today
     delegate(text, cfg, state["key"], capture=False)
 
 

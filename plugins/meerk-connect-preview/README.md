@@ -10,7 +10,7 @@ This Plugin is the same file for everyone and holds no key. You sign in to Meerk
 
 ## What Meerk checks
 
-- **File deletions** run through Claude's shell (`rm`, `rmdir`, `find -delete` and similar).
+- **File deletions** run through Claude's shell (`rm`, `rmdir`, `find -delete` and similar), including commands Claude runs on your computer when a Cowork task runs in the cloud.
 - **Gmail actions** through the Gmail connector: sending, replying, forwarding, saving drafts, moving to the trash, marking as spam, and deleting drafts or labels. Reading and searching mail isn't checked, except that emails from senders on your **Hide list** are removed before Claude sees them.
 - **Google Drive actions** through the Drive connector: sharing, trash, moves, renames, sharing settings, new files, copies and access requests. Reading files isn't checked, except that files on your **Drive Hide list** are removed before Claude sees them. The Drive Hide list also covers the Sheets, Docs and Slides connectors.
 - **Chrome actions** through Claude in Chrome: clicks, pressing Enter, typing, form fields, page scripts and uploads. Typing a password, card number or API key is spotted on your side and asks you, unless you turn that off in Settings.
@@ -22,7 +22,7 @@ You can switch each area off in the Meerk app (Settings › Protection areas).
 
 - **One Python 3 script** (`hooks/connector.py`, with the modules next to it). Claude starts it:
   - when you send a message;
-  - before and after Claude uses its shell, the Gmail connector, the Google Drive, Sheets, Docs or Slides connectors, or Claude in Chrome;
+  - before and after Claude uses its shell (or runs a command on your computer), the Gmail connector, the Google Drive, Sheets, Docs or Slides connectors, or Claude in Chrome;
   - before and after the Meerk connector's own tool;
   - when Claude finishes a turn.
 - **Most runs decide on your side in a few milliseconds.** A run that asks meerk Cloud waits 3 seconds at most.
