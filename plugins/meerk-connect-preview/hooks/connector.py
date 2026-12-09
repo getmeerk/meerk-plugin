@@ -114,6 +114,20 @@ def careful(valid_decision):
     return checked
 
 
+SHARED_NOTICE = meerk_hook.notice
+
+
+def notice(cfg, status, areas=None):
+    """Today's notice, except after a network block: the same task picks Meerk up again once the setting is fixed, at
+    the user's next message (owner's test, Dec 9, 2026), so a new task is only the fallback."""
+    if status != "proxy_blocked":
+        return SHARED_NOTICE(cfg, status, areas)
+    host = cfg["origin"].split("//", 1)[1]
+    return ("Meerk protection is OFF in this session: Claude's network settings block meerk Cloud. To turn it on, "
+            "open Settings > Capabilities, turn on \"Use the internet while making files\", then under Allowed websites "
+            f"add {host}. Meerk tries again at your next message; if it's still off, start a new task.")
+
+
 def no_update_notice(cfg, latest):
     """Updates to this Plugin arrive through Claude, so it never tells anyone to download a file."""
     return None
@@ -214,7 +228,7 @@ def delegate(text, cfg, key, capture):
 
     swapped = {"load_config": lambda: cfg, "post": post, "DECISIONS": PERMISSIONS,
                "valid_decision": careful(meerk_hook.valid_decision), "update_notice": no_update_notice,
-               "credits_notice": credits_notice}
+               "credits_notice": credits_notice, "notice": notice}
     kept = {name: getattr(meerk_hook, name) for name in swapped}
     for name, value in swapped.items():
         setattr(meerk_hook, name, value)
@@ -344,7 +358,7 @@ def on_turn_on_after(raw, cfg):
             if tag and code and code.group(1) == "unknown_key":
                 text += f" (Key tag: {tag.group(1)}.)"
         else:
-            text = status_line(output) or meerk_hook.notice(cfg, status)
+            text = status_line(output) or notice(cfg, status)
     result = {"hookEventName": "PostToolUse"}
     if not linked:
         # What a tool answers is folded away in Cowork, and Claude may not repeat it (seen Dec 8, 2026). So the
