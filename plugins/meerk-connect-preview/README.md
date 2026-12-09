@@ -80,7 +80,7 @@ All of them stay on the machine where the task runs, and only that user can read
 
 1. Add the Plugin in Claude: Customize › Plugins.
 2. Open Claude's connector settings, find **Meerk** and select **Connect**. Sign in to Meerk and select **Approve**, then confirm in Claude.
-3. In the connector's Permissions tab, set **Turn on Meerk for this task** to **Always allow**. Without this, Claude may refuse the call, and Meerk stays off in that task. On Team and Enterprise plans, Claude may still ask you once in each task.
+3. Allow **Turn on Meerk for this task** always. If Claude shows a card asking to use it, select **Always allow**. If no card appears (in Auto mode, Claude doesn't show one), set it to **Always allow** in the connector's Permissions tab. Without this, Claude may refuse the call, and Meerk stays off in that task. On Team and Enterprise plans, Claude may still ask you once in each task.
 4. Allow Meerk's address: Settings › Capabilities › "Use the internet while making files" › Allowed websites › `api.getmeerk.com`.
 5. Start a new task. Claude calls the tool once and tells you whether Meerk is on.
 

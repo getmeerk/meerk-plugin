@@ -258,10 +258,13 @@ def ask(session, state):
     tries = int(state.get("asked") or 0)
     state["asked"] = tries + 1
     write_state(session, state)
+    # MEE-82 Stage D: Always allow first. A refused call usually means the tool needs that permission; Connect is
+    # only for a connector that isn't signed in yet (the hook can't tell which, because Cowork answers the call).
     refused = ("If the tool isn't available or the call is refused, tell the user in one short sentence, in your "
                "reply to them, that Meerk is not checking Claude's actions in this task, and that they can turn it on "
-               "by selecting Connect on the Meerk connector in Claude's connector settings and setting "
-               f"\"{TOOL_TITLE}\" to \"Always allow\" in its Permissions tab. Then continue with their request.")
+               f"by setting \"{TOOL_TITLE}\" to \"Always allow\" in the Meerk connector's Permissions tab in Claude's "
+               "connector settings (selecting Connect there first if it isn't connected). Then continue with their "
+               "request.")
     if not tries:
         context = (FROM + "Meerk isn't on in this task yet. Before doing anything else in this reply, "
                    + turn_on_request(state["key"]) + "\nThen tell the user in one short sentence what the tool "
