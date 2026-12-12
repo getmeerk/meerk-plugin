@@ -1,4 +1,4 @@
-"""Meerk hook for the Plugin that holds no key (MEE-82, private preview).
+"""Meerk hook for the Plugin that holds no key (MEE-82; released through Meerk's marketplace in MEE-95).
 
 Today's Meerk Plugin is built per account with that account's key inside the file. This one is the same for
 everyone and holds no key, so it has to earn one in every Cowork task (Cowork keeps nothing between tasks):
@@ -9,7 +9,7 @@ everyone and holds no key, so it has to earn one in every Cowork task (Cowork ke
 * Before that tool runs (PreToolUse): approve the call only if it carries exactly this task's fingerprint, and
   refuse any other. The call is never changed (Cowork refuses a hook that changes a connector call's input).
 * After it runs (PostToolUse): the connector carried the user's sign-in (they selected Connect on it once; a
-  pasted connection key also works during the preview), so meerk Cloud has linked the fingerprint to their account. Check in with the task key the way today's Plugin checks in at a
+  pasted connection key also works), so meerk Cloud has linked the fingerprint to their account. Check in with the task key the way today's Plugin checks in at a
   message (this loads the protected areas and the Hide lists), and replace the tool's reply with one status line.
 * Every other event goes to today's hook, unchanged, with the task key in place of the built-in key. All of
   today's rules hold: Cowork only, fail open, metadata only (see meerk_hook.py).
@@ -63,7 +63,8 @@ FAILED = {
                           "in Claude's connector settings, select Connect again, then start a new task.",
     "too_many": OFF + "your Meerk account has too many Claude sign-ins. Disconnect old ones on the Account page at "
                       "app.getmeerk.com, then start a new task.",
-    "not_enabled": OFF + "this preview isn't switched on for your Meerk account.",
+    "not_enabled": OFF + "the new Meerk Plugin isn't available for your Meerk account yet. You can keep using the "
+                         "personal Plugin from your Meerk dashboard.",
     "busy": OFF + "meerk Cloud couldn't link it just now. Meerk tries again at your next message.",
     "unavailable": OFF + "meerk Cloud couldn't link it just now. Meerk tries again at your next message.",
 }
@@ -73,6 +74,13 @@ TELL_TRIES = 2              # how many failed tries in a row ask Claude to tell 
 TELL = ("Say this to the user in one short sentence in your reply to them, not only between steps: they need to "
         "know that Meerk isn't checking Claude's actions in this task. Then continue with their request.")
 QUIET = "The user has been told already, so there's no need to mention it again. Continue with their request."
+# MEE-95 (D4: only warn): the account's personal Plugin checked in lately, so each action is checked, and counted,
+# twice. Said once per task.
+TWO_PLUGINS = ("You have two Meerk Plugins, so each of Claude's actions is checked, and counted, twice. Remove the "
+               "Meerk Plugin you uploaded as a file in Customize \u203a Plugins (keep the one from the meerk "
+               "marketplace), then disconnect it on the Account page at app.getmeerk.com.")
+TELL_ONCE = ("Say this to the user in one short sentence in your reply to them. Then continue with their "
+             "request.")
 
 # ---------------------------------------------------------------- what differs from today's Plugin
 PERMISSIONS = ("deny", "ask")       # never "allow": a hook's "allow" would skip Claude's own permission prompt
@@ -216,14 +224,17 @@ def fingerprint(key):
 
 
 # ---------------------------------------------------------------- today's hook, with the task key
-def delegate(text, cfg, key, capture):
-    """Run today's hook on this event with the task key. Returns (the statuses meerk Cloud answered, its output)."""
+def delegate(text, cfg, key, capture, replies=None):
+    """Run today's hook on this event with the task key. Returns (the statuses meerk Cloud answered, its output).
+    meerk Cloud's answers are added to `replies` if one is given."""
     cfg = dict(cfg, token=key)
     statuses, original = [], meerk_hook.post
 
     def post(config, payload, timeout=meerk_hook.TIMEOUT_SECONDS):
         status, body = original(config, payload, timeout)
         statuses.append(status)
+        if replies is not None:
+            replies.append(body)
         return status, body
 
     swapped = {"load_config": lambda: cfg, "post": post, "DECISIONS": PERMISSIONS,
@@ -254,6 +265,27 @@ def status_line(output):
         return message if isinstance(message, str) and message else None
     except (ValueError, AttributeError):
         return None
+
+
+def other_plugin(replies):
+    """meerk Cloud says the account's personal Plugin checked in lately (MEE-95)."""
+    return any(isinstance(body, dict) and body.get("other_plugin") is True for body in replies)
+
+
+def with_two_plugins(output, event):
+    """Today's hook output with the two-Plugins notice added for Claude, or None if it can't be added safely."""
+    try:
+        data = json.loads(output) if output.strip() else {}
+    except ValueError:
+        return None
+    if not isinstance(data, dict):
+        return None
+    specific = data.setdefault("hookSpecificOutput", {"hookEventName": event})
+    if not isinstance(specific, dict) or not isinstance(specific.get("additionalContext", ""), str):
+        return None
+    extra = FROM + TWO_PLUGINS + " " + TELL_ONCE
+    specific["additionalContext"] = "\n".join(part for part in (specific.get("additionalContext"), extra) if part)
+    return json.dumps(data) + "\n"
 
 
 def emit(output):
@@ -304,8 +336,14 @@ def on_prompt(raw, text, cfg):
         emit({"systemMessage": NO_STORAGE, "hookSpecificOutput": meerk_hook.relay(NO_STORAGE)})
         return
     if not created:
-        statuses, output = delegate(text, cfg, state["key"], capture=True)
+        replies = []
+        statuses, output = delegate(text, cfg, state["key"], capture=True, replies=replies)
         if not statuses or statuses[0] not in (401, 403):
+            if not state.get("warned") and other_plugin(replies):
+                warned = with_two_plugins(output, "UserPromptSubmit")
+                if warned is not None:
+                    output = warned
+                    write_state(session, dict(state, warned=True))
             sys.stdout.write(output)        # linked (or meerk Cloud can't be reached): today's behaviour
             return
     ask(session, state)                     # meerk Cloud doesn't know this key (new, expired or disconnected)
@@ -338,19 +376,23 @@ def replacement(tool_response, text):
 def on_turn_on_after(raw, cfg):
     session = raw.get("session_id") if isinstance(raw.get("session_id"), str) else ""
     state = read_state(session)
-    linked = False
+    linked = two = False
     if state is None:
         text = NO_STORAGE
     else:
         # Don't take the connector's word for it: check in with the task key, as today's Plugin does at a message.
         prompt = json.dumps({"hook_event_name": "UserPromptSubmit", "session_id": session})
-        statuses, output = delegate(prompt, cfg, state["key"], capture=True)
+        replies = []
+        statuses, output = delegate(prompt, cfg, state["key"], capture=True, replies=replies)
         status = statuses[0] if statuses else None
         if status == 200:
             linked = True
             text = status_line(output) or "Meerk is on in this task."
-            if state.get("asked"):
-                write_state(session, dict(state, asked=0))      # a later lapse is announced afresh
+            two = not state.get("warned") and other_plugin(replies)
+            if two:
+                text += " " + TWO_PLUGINS
+            if state.get("asked") or two:
+                write_state(session, dict(state, asked=0, warned=state.get("warned") or two))     # a later lapse is announced afresh
         elif status in (401, 403):
             answered = json.dumps(raw.get("tool_response"))
             code = re.search(r"\(code: ([a-z_]+)\)", answered)
@@ -361,6 +403,8 @@ def on_turn_on_after(raw, cfg):
         else:
             text = status_line(output) or notice(cfg, status)
     result = {"hookEventName": "PostToolUse"}
+    if linked and two:
+        result["additionalContext"] = FROM + TWO_PLUGINS + " " + TELL_ONCE
     if not linked:
         # What a tool answers is folded away in Cowork, and Claude may not repeat it (seen Dec 8, 2026). So the
         # answer itself asks Claude to tell the user, and so does a notice beside it.

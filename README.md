@@ -2,16 +2,16 @@
 
 This repository is Meerk's plugin marketplace for Claude. It holds one Plugin, **Meerk**: an independent safety layer for Claude Cowork. Before Claude carries out a supported action, Meerk checks it against your protection settings.
 
-**Preview:** this version works only for Meerk accounts that were switched on for it.
+You need a Meerk account: sign up at https://app.getmeerk.com.
 
 ## Add it in Claude
 
-1. In Claude, open **Customize › Plugins** and select **Add marketplace**.
-2. Enter `getmeerk/meerk-plugin`.
+1. In Claude, open **Cowork › Customize › Plugins** and select **Add › Add marketplace › Add from a repository**.
+2. Enter `getmeerk/meerk-plugin` and select **Sync**.
 3. Install **Meerk** from the list.
-4. Follow the **Setup** section of the [Plugin's README](plugins/meerk-connect-preview/README.md).
+4. Follow the **Setup** section of the [Plugin's README](plugins/meerk/README.md).
 
-Don't run this next to another Meerk Plugin: every action would be checked twice.
+Don't run this next to another Meerk Plugin: every action would be checked twice. The Plugin's README lists its known limits, such as Team and Enterprise admins who don't allow outside marketplaces.
 
 ## Updates
 
@@ -20,7 +20,7 @@ Select **Check for updates** on the marketplace in Claude, or turn on **Sync aut
 ## What's in this repository
 
 - `.claude-plugin/marketplace.json`: the list Claude reads.
-- `plugins/meerk-connect-preview/`: the Plugin. Its [README](plugins/meerk-connect-preview/README.md) says what it runs, what it sends and where, and what it changes in Claude.
+- `plugins/meerk/`: the Plugin. Its [README](plugins/meerk/README.md) says what it runs, what it sends and where, and what it changes in Claude.
 
 The files here are released from Meerk's own source. Please report problems through the support link below.
 

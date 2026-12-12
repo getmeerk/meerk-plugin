@@ -2,8 +2,6 @@
 
 Meerk is an independent safety layer for Claude Cowork. Before Claude carries out a supported action, Meerk checks it against your protection settings. It can let the action continue under Claude's normal permissions, block it, or ask you to approve it inside Claude. Your Meerk dashboard shows what happened.
 
-**Preview:** this version works only for Meerk accounts that were switched on for it.
-
 **Where it works:** Claude Cowork. Meerk stays off in Claude Code: it makes no checks there and sends nothing.
 
 This Plugin is the same file for everyone and holds no key. You sign in to Meerk once through the Meerk connector that comes with it, and each Cowork task links itself to your account.
@@ -78,13 +76,21 @@ All of them stay on the machine where the task runs, and only that user can read
 
 ## Setup
 
-1. Add the Plugin in Claude: Customize › Plugins.
+1. Add the Plugin in Claude: Cowork › Customize › Plugins › Add › Add marketplace › Add from a repository, enter `getmeerk/meerk-plugin`, select Sync, then install **Meerk**.
 2. Open Claude's connector settings, find **Meerk** and select **Connect**. Sign in to Meerk and select **Approve**, then confirm in Claude.
 3. Allow **Turn on Meerk for this task** always. If Claude shows a card asking to use it, select **Always allow**. If no card appears (in Auto mode, Claude doesn't show one), set it to **Always allow** in the connector's Permissions tab. Without this, Claude may refuse the call, and Meerk stays off in that task. On Team and Enterprise plans, Claude may still ask you once in each task.
 4. Allow Meerk's address: Settings › Capabilities › "Use the internet while making files" › Allowed websites › `api.getmeerk.com`.
 5. Start a new task. Claude calls the tool once and tells you whether Meerk is on.
 
 Don't run this next to another Meerk Plugin: every action would be checked twice.
+
+## Known limits
+
+- **Team and Enterprise plans:** your Claude admin may not allow adding outside marketplaces. If you can't add this one, download your personal Plugin from your Meerk dashboard instead.
+- **Turn on Meerk for this task must be set to Always allow** (see Setup). Claude doesn't let Meerk see that setting, so Meerk can't do it for you.
+- **Cowork must be allowed to reach `api.getmeerk.com`** (see Setup). Without it, Meerk can't check and tells you so.
+- **Cowork only.** Meerk stays off in Claude Code, even though Claude loads your Cowork plugins there too.
+- **One Meerk Plugin at a time.** If you still have the personal Meerk Plugin you downloaded earlier, remove it in Customize › Plugins and disconnect it in the Meerk app. Until you do, every action is checked, and counted, twice, and Meerk reminds you once in each task.
 
 ## If Meerk can't check
 
