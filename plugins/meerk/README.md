@@ -82,15 +82,15 @@ All of them stay on the machine where the task runs, and only that user can read
 4. Allow Meerk's address: Settings › Capabilities › "Use the internet while making files" › Allowed websites › `api.getmeerk.com`.
 5. Start a new task. Claude calls the tool once and tells you whether Meerk is on.
 
-Don't run this next to another Meerk Plugin: every action would be checked twice.
+Use one Meerk Plugin at a time: if you have two, Claude may run only one of them.
 
 ## Known limits
 
-- **Team and Enterprise plans:** your Claude admin may not allow adding outside marketplaces. If you can't add this one, download your personal Plugin from your Meerk dashboard instead.
+- **Team and Enterprise plans:** your Claude admin may not allow adding outside marketplaces. If you can't add this one, ask your admin to allow it.
 - **Turn on Meerk for this task must be set to Always allow** (see Setup). Claude doesn't let Meerk see that setting, so Meerk can't do it for you.
 - **Cowork must be allowed to reach `api.getmeerk.com`** (see Setup). Without it, Meerk can't check and tells you so.
 - **Cowork only.** Meerk stays off in Claude Code, even though Claude loads your Cowork plugins there too.
-- **One Meerk Plugin at a time.** If you still have the personal Meerk Plugin you downloaded earlier, remove it in Customize › Plugins and disconnect it in the Meerk app. Until you do, every action is checked, and counted, twice, and Meerk reminds you once in each task.
+- **One Meerk Plugin at a time.** If you still have the personal Meerk Plugin you downloaded earlier, remove it in Customize › Plugins and disconnect it in the Meerk app. If you keep both, Claude may run only one of them.
 
 ## If Meerk can't check
 

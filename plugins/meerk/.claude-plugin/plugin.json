@@ -1,7 +1,7 @@
 {
   "name": "meerk",
   "displayName": "Meerk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Meerk checks risky actions (file deletions, Gmail sends and deletes, Google Drive shares and trash, software installs and downloads, Chrome actions) before Claude runs them, can hide chosen mail and files from Claude, and shows everything in your Meerk dashboard. This file holds no key: select Connect on the Meerk connector that comes with it and sign in to Meerk once, and each Cowork task links itself to your account. If meerk Cloud is unreachable, Claude continues normally. Works in Claude Cowork; Meerk stays off in Claude Code.",
   "author": {
     "name": "Meerk",

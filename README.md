@@ -11,7 +11,7 @@ You need a Meerk account: sign up at https://app.getmeerk.com.
 3. Install **Meerk** from the list.
 4. Follow the **Setup** section of the [Plugin's README](plugins/meerk/README.md).
 
-Don't run this next to another Meerk Plugin: every action would be checked twice. The Plugin's README lists its known limits, such as Team and Enterprise admins who don't allow outside marketplaces.
+Use one Meerk Plugin at a time. The Plugin's README lists its known limits, such as Team and Enterprise admins who don't allow outside marketplaces.
 
 ## Updates
 
