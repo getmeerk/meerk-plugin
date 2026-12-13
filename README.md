@@ -6,7 +6,7 @@ You need a Meerk account: sign up at https://app.getmeerk.com.
 
 ## Add it in Claude
 
-1. In Claude, open **Cowork › Customize › Plugins** and select **Add › Add marketplace › Add from a repository**.
+1. In Claude, open **Plugins** and select **Add › Add marketplace › Add from a repository**.
 2. Enter `getmeerk/meerk-plugin` and select **Sync**.
 3. Install **Meerk** from the list.
 4. Follow the **Setup** section of the [Plugin's README](plugins/meerk/README.md).
@@ -15,7 +15,7 @@ Use one Meerk Plugin at a time. The Plugin's README lists its known limits, such
 
 ## Updates
 
-Keep **Sync automatically** on when you add the marketplace. If Claude hasn't updated Meerk by itself, Meerk tells you in your Cowork task when a newer version is out. To update, open **Customize › Plugins** in Claude, select **Check for updates** in this marketplace's menu, then start a new task.
+Keep **Sync automatically** on when you add the marketplace. If Claude hasn't updated Meerk by itself, Meerk tells you in your Cowork task when a newer version is out. To update, open **Plugins** in Claude and select **Add › Manage marketplaces**. In the menu next to **meerk-plugin**, select **Check for updates**, then start a new task.
 
 ## What's in this repository
 

@@ -150,8 +150,8 @@ def update_notice(cfg, latest):
     if not mine or not newest or newest <= mine:
         return None
     return (f"A newer Meerk Plugin is available: version {latest} (this task uses {cfg['version']}). To update, open "
-            "Customize \u203a Plugins in Claude, select \"Check for updates\" in the menu of Meerk's marketplace, then "
-            "start a new task.")
+            "Plugins in Claude and select Add, then \"Manage marketplaces\". In the menu next to meerk-plugin, select "
+            "\"Check for updates\", then start a new task.")
 
 
 def credits_notice(cfg, credits):

@@ -76,7 +76,7 @@ All of them stay on the machine where the task runs, and only that user can read
 
 ## Setup
 
-1. Add the Plugin in Claude: Cowork › Customize › Plugins › Add › Add marketplace › Add from a repository, enter `getmeerk/meerk-plugin`, select Sync, then install **Meerk**.
+1. Add the Plugin in Claude: Plugins › Add › Add marketplace › Add from a repository, enter `getmeerk/meerk-plugin`, select Sync, then install **Meerk**.
 2. Open Claude's connector settings, find **Meerk** and select **Connect**. Sign in to Meerk and select **Approve**, then confirm in Claude.
 3. Allow **Turn on Meerk for this task** always. If Claude shows a card asking to use it, select **Always allow**. If no card appears (in Auto mode, Claude doesn't show one), set it to **Always allow** in the connector's Permissions tab. Without this, Claude may refuse the call, and Meerk stays off in that task. On Team and Enterprise plans, Claude may still ask you once in each task.
 4. Allow Meerk's address: Settings › Capabilities › "Use the internet while making files" › Allowed websites › `api.getmeerk.com`.
@@ -90,7 +90,7 @@ Use one Meerk Plugin at a time: if you have two, Claude may run only one of them
 - **Turn on Meerk for this task must be set to Always allow** (see Setup). Claude doesn't let Meerk see that setting, so Meerk can't do it for you.
 - **Cowork must be allowed to reach `api.getmeerk.com`** (see Setup). Without it, Meerk can't check and tells you so.
 - **Cowork only.** Meerk stays off in Claude Code, even though Claude loads your Cowork plugins there too.
-- **One Meerk Plugin at a time.** If you still have the personal Meerk Plugin you downloaded earlier, remove it in Customize › Plugins and disconnect it in the Meerk app. If you keep both, Claude may run only one of them.
+- **One Meerk Plugin at a time.** If you still have the personal Meerk Plugin you downloaded earlier, remove it on Claude's Plugins page and disconnect it in the Meerk app. If you keep both, Claude may run only one of them.
 
 ## If Meerk can't check
 
@@ -100,9 +100,9 @@ Meerk never blocks Claude because of its own problems. If a task can't be linked
 
 When you add Meerk's marketplace in Claude, keep **Sync automatically** on. If Claude hasn't updated the Plugin by itself, Meerk tells you once in each Cowork task that a newer version is out, and the Meerk app shows it too. To update:
 
-1. In Claude, open Customize › Plugins.
-2. In the menu of Meerk's marketplace, select **Check for updates**.
-3. Start a new task. Cowork loads plugins when a task starts.
+1. In Claude, open Plugins and select **Add › Manage marketplaces**.
+2. In the menu next to **meerk-plugin**, select **Check for updates**.
+3. Start a new task. Cowork loads plugins when a task starts, and the Meerk app shows the new version once that task connects.
 
 You don't need to connect Meerk again. If you added the Plugin as a file, add the newer file the same way.
 
@@ -111,7 +111,7 @@ You don't need to connect Meerk again. If you added the Plugin as a file, add th
 - **Stop the checks at once:** in the Meerk app, open Account › Your connections and select Disconnect next to "Claude (signed in)". Every task linked through that sign-in stops being checked, and it never links again.
 - **Connect again later:** disconnect the Meerk connector in Claude's connector settings, then select Connect.
 - **Sign out in Claude:** disconnect the Meerk connector in Claude's connector settings. Tasks already linked keep being checked until their key stops (a day without use, seven days at most); disconnect in the Meerk app too to stop them at once.
-- **Remove the Plugin:** in Cowork, open Customize › Plugins, select Meerk and remove it. Claude deletes the Plugin's data folder with it.
+- **Remove the Plugin:** in Claude, open Plugins, select Meerk and remove it. Claude deletes the Plugin's data folder with it.
 
 ## License
 
