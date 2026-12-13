@@ -59,7 +59,7 @@ The sign-in itself can only link tasks. It can't read or change your Meerk setti
 - **Before a checked action,** Meerk can ask you to approve it or block it. It never approves an action for you.
 - **The one exception** is its own tool: the Plugin approves the **Turn on Meerk for this task** call when it carries this task's code, and refuses any other.
 - **Hide lists:** emails and Drive files on your Hide lists are removed from what the Gmail and Drive connectors return to Claude.
-- **Status messages:** it asks Claude to tell you when Meerk is on, off or paused, and it replaces the answer of its own tool with one status line.
+- **Status messages:** it asks Claude to tell you when Meerk is on, off or paused, or when a newer version is out, and it replaces the answer of its own tool with one status line.
 
 ## Files it keeps
 
@@ -98,7 +98,13 @@ Meerk never blocks Claude because of its own problems. If a task can't be linked
 
 ## Updates
 
-Updates to this Plugin arrive through Claude. If you added it as a file, add the newer file the same way.
+When you add Meerk's marketplace in Claude, keep **Sync automatically** on. If Claude hasn't updated the Plugin by itself, Meerk tells you once in each Cowork task that a newer version is out, and the Meerk app shows it too. To update:
+
+1. In Claude, open Customize › Plugins.
+2. In the menu of Meerk's marketplace, select **Check for updates**.
+3. Start a new task. Cowork loads plugins when a task starts.
+
+You don't need to connect Meerk again. If you added the Plugin as a file, add the newer file the same way.
 
 ## Disconnect or remove
 

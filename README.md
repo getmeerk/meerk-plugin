@@ -15,7 +15,7 @@ Use one Meerk Plugin at a time. The Plugin's README lists its known limits, such
 
 ## Updates
 
-Select **Check for updates** on the marketplace in Claude, or turn on **Sync automatically**.
+Keep **Sync automatically** on when you add the marketplace. If Claude hasn't updated Meerk by itself, Meerk tells you in your Cowork task when a newer version is out. To update, open **Customize › Plugins** in Claude, select **Check for updates** in this marketplace's menu, then start a new task.
 
 ## What's in this repository
 

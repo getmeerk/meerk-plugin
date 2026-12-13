@@ -22,10 +22,10 @@ Claude's actions go ahead unchecked, as they do today when a connection is disco
 in its reply at the first two tries, because what a tool answers is folded away in Cowork; after that Meerk stays
 quiet until the task links.
 
-This Plugin is one public file for everyone, so four of today's behaviours are tightened here, without changing
+This Plugin is one public file for everyone, so four of today's behaviours are changed here, without changing
 today's files (see "what differs from today's Plugin" below): a decision from meerk Cloud can only ask or block,
-never allow; text from meerk Cloud is cleaned before Claude or the user reads it; there is no "download a new file"
-notice; and the notice about used-up credits doesn't advertise.
+never allow; text from meerk Cloud is cleaned before Claude or the user reads it; the notice about a newer version
+says how to update in Claude instead of downloading a file; and the notice about used-up credits doesn't advertise.
 
 The task key never leaves this machine except as the Authorization header of POST /v1/hook over HTTPS. It is good
 only for checks, for a day without use and seven days at most, and stops when the connection is disconnected.
@@ -136,9 +136,22 @@ def notice(cfg, status, areas=None):
             f"add {host}. Meerk tries again at your next message; if it's still off, start a new task.")
 
 
-def no_update_notice(cfg, latest):
-    """Updates to this Plugin arrive through Claude, so it never tells anyone to download a file."""
-    return None
+def marketplace_version(body):
+    """The newest Plugin in Meerk's marketplace, as meerk Cloud reports it at a message, or None."""
+    plugin = body.get("plugin") if isinstance(body, dict) else None
+    version = plugin.get("marketplace") if isinstance(plugin, dict) else None
+    return version if meerk_hook.version_tuple(version) else None
+
+
+def update_notice(cfg, latest):
+    """Said once per task while a newer version is out (MEE-95): Claude may not update a marketplace's Plugin by
+    itself. Here `latest` is the marketplace's version, not the personal Plugin's (see delegate)."""
+    mine, newest = meerk_hook.version_tuple(cfg.get("version")), meerk_hook.version_tuple(latest)
+    if not mine or not newest or newest <= mine:
+        return None
+    return (f"A newer Meerk Plugin is available: version {latest} (this task uses {cfg['version']}). To update, open "
+            "Customize \u203a Plugins in Claude, select \"Check for updates\" in the menu of Meerk's marketplace, then "
+            "start a new task.")
 
 
 def credits_notice(cfg, credits):
@@ -232,13 +245,15 @@ def delegate(text, cfg, key, capture, replies=None):
 
     def post(config, payload, timeout=meerk_hook.TIMEOUT_SECONDS):
         status, body = original(config, payload, timeout)
+        if isinstance(body, dict) and isinstance(body.get("plugin"), dict):
+            body["plugin"]["latest"] = marketplace_version(body)    # not the personal Plugin's, which has its own versions
         statuses.append(status)
         if replies is not None:
             replies.append(body)
         return status, body
 
     swapped = {"load_config": lambda: cfg, "post": post, "DECISIONS": PERMISSIONS,
-               "valid_decision": careful(meerk_hook.valid_decision), "update_notice": no_update_notice,
+               "valid_decision": careful(meerk_hook.valid_decision), "update_notice": update_notice,
                "credits_notice": credits_notice, "notice": notice}
     kept = {name: getattr(meerk_hook, name) for name in swapped}
     for name, value in swapped.items():
@@ -376,7 +391,7 @@ def replacement(tool_response, text):
 def on_turn_on_after(raw, cfg):
     session = raw.get("session_id") if isinstance(raw.get("session_id"), str) else ""
     state = read_state(session)
-    linked = two = False
+    linked, say = False, []
     if state is None:
         text = NO_STORAGE
     else:
@@ -389,8 +404,12 @@ def on_turn_on_after(raw, cfg):
             linked = True
             text = status_line(output) or "Meerk is on in this task."
             two = not state.get("warned") and other_plugin(replies)
+            newer = next(filter(None, (update_notice(cfg, marketplace_version(body)) for body in replies)), None)
+            if newer and newer in text:     # today's hook said it just now: once per task
+                say.append(newer)
             if two:
                 text += " " + TWO_PLUGINS
+                say.append(TWO_PLUGINS)
             if state.get("asked") or two:
                 write_state(session, dict(state, asked=0, warned=state.get("warned") or two))     # a later lapse is announced afresh
         elif status in (401, 403):
@@ -403,8 +422,8 @@ def on_turn_on_after(raw, cfg):
         else:
             text = status_line(output) or notice(cfg, status)
     result = {"hookEventName": "PostToolUse"}
-    if linked and two:
-        result["additionalContext"] = FROM + TWO_PLUGINS + " " + TELL_ONCE
+    if say:
+        result["additionalContext"] = FROM + " ".join(say) + " " + TELL_ONCE
     if not linked:
         # What a tool answers is folded away in Cowork, and Claude may not repeat it (seen Dec 8, 2026). So the
         # answer itself asks Claude to tell the user, and so does a notice beside it.
